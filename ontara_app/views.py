@@ -15,7 +15,6 @@ from ontara_app.components import (
 from ontara_app.config import (
     ASK_EXAMPLES,
     METRICS,
-    PERSONA_QUESTIONS,
     SEMANTIC_CONTRACT_VERSION,
     SEMANTIC_VIEW,
 )
@@ -34,7 +33,7 @@ from ontara_app.data import (
     supplier_options,
     update_supply_exception_status,
 )
-from ontara_app.routing import classify_question
+from ontara_app.routing import classify_question, verified_persona_questions
 
 
 def _numeric(
@@ -211,7 +210,7 @@ def render_overview() -> None:
             actions,
             preferred,
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -258,7 +257,7 @@ def render_ask_ontara() -> None:
     if not st.button(
         "Ask Ontara",
         type="primary",
-        use_container_width=True,
+        width="stretch",
     ):
         return
 
@@ -328,14 +327,14 @@ def render_ask_ontara() -> None:
         if not summary.empty:
             st.dataframe(
                 summary,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
         if not details.empty:
             st.dataframe(
                 details,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -350,8 +349,8 @@ def render_ask_ontara() -> None:
     )
 
     st.write(
-        "Use one of the supported metric questions or include a "
-        "supplier identifier such as `SUP-003` with an impact question."
+        "Ask for one overall metric at a time, or ask about the impact of "
+        "one supplier such as `SUP-003`. Supplier-specific metrics are unavailable."
     )
 
 
@@ -370,56 +369,40 @@ def render_contract_verifier() -> None:
     )
 
     contract = METRICS[metric_name]
-    persona_questions = PERSONA_QUESTIONS[metric_name]
+    try:
+        persona_questions = verified_persona_questions(metric_name)
+    except ValueError as error:
+        st.error(f"Semantic contract failed. {error}")
+        return
 
-    results: list[dict[str, Any]] = []
-
-    for persona, question in persona_questions:
-        value = metric_value(metric_name)
-
-        results.append(
+    # All routes resolve to the same query. Read it once for a consistent snapshot.
+    value = metric_value(metric_name)
+    result_frame = pd.DataFrame(
+        [
             {
                 "Persona": persona,
                 "Question": question,
                 "Metric": metric_name,
-                "Canonical Value": _metric_display(
-                    metric_name,
-                    value,
-                ),
-                "Raw Value": value,
+                "Canonical Value": _metric_display(metric_name, value),
                 "Contract": contract["version"],
             }
-        )
-
-    raw_values = [
-        round(float(result["Raw Value"]), 8)
-        for result in results
-    ]
-
-    contract_pass = len(set(raw_values)) == 1
-
-    if contract_pass:
-        st.markdown(
-            """
+            for persona, question in persona_questions
+        ]
+    )
+    st.markdown(
+        """
 <div class="contract-pass">
-    <strong>SEMANTIC CONTRACT PASS</strong><br/>
-    All persona variants resolved to the same governed metric value.
+    <strong>ROUTING CHECK PASSED</strong><br/>
+    All example questions resolved to the selected metric.
+    The table shows one shared Snowflake result.
 </div>
 """,
-            unsafe_allow_html=True,
-        )
-    else:
-        st.error(
-            "Semantic contract failed: persona answers diverged."
-        )
-
-    result_frame = pd.DataFrame(results).drop(
-        columns=["Raw Value"]
+        unsafe_allow_html=True,
     )
 
     st.dataframe(
         result_frame,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -440,7 +423,7 @@ def render_contract_verifier() -> None:
     with c3:
         metric_card(
             "Result",
-            "PASS" if contract_pass else "FAIL",
+            "PASS",
         )
 
     with st.expander(
@@ -581,7 +564,7 @@ def render_blast_radius() -> None:
         else:
             st.dataframe(
                 summary,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -591,7 +574,7 @@ def render_blast_radius() -> None:
         else:
             st.dataframe(
                 details,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -613,7 +596,7 @@ def render_blast_radius() -> None:
         else:
             st.dataframe(
                 alternates,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -780,7 +763,7 @@ def _render_current_actions(
             actions,
             preferred,
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -886,7 +869,7 @@ def _render_create_action(
     if st.button(
         "Submit for human approval",
         type="primary",
-        use_container_width=True,
+        width="stretch",
     ):
         result = request_supply_exception(
             request_key=request_key,
@@ -981,7 +964,7 @@ def _render_approval_gate(
         if st.button(
             "Approve action",
             type="primary",
-            use_container_width=True,
+            width="stretch",
         ):
             result = decide_supply_exception(
                 exception_id=exception_id,
@@ -995,7 +978,7 @@ def _render_approval_gate(
     with reject_col:
         if st.button(
             "Reject action",
-            use_container_width=True,
+            width="stretch",
         ):
             result = decide_supply_exception(
                 exception_id=exception_id,
@@ -1079,7 +1062,7 @@ def _render_execution_gate(
     if st.button(
         f"Move to {target_status}",
         type="primary",
-        use_container_width=True,
+        width="stretch",
     ):
         result = update_supply_exception_status(
             exception_id=exception_id,
@@ -1137,7 +1120,7 @@ def _render_audit_trail(
 
     st.dataframe(
         events,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -1208,7 +1191,7 @@ def render_governance() -> None:
 
     st.dataframe(
         pd.DataFrame(contracts),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 

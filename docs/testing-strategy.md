@@ -2,6 +2,23 @@
 
 Ontara treats business semantics as executable contracts.
 
+## Local checks
+
+Run `python -m scripts.check_contracts` from the repository root with Python 3.12.
+A nonzero exit means a data, metric or routing check failed. The reference calculation
+uses the synthetic dataset and the rounded targets in [the semantic validation
+suite](../sql/06_validate_semantic.sql). It does not execute SQL.
+
+Run `uv run --locked pytest -q` for regression tests, including empty denominators,
+older snapshots, full-precision totals and incorrect persona routes. Use
+`uv run --locked ruff check .` for linting.
+
+## Snowflake checks
+
+For a deployed environment, validate the native semantic view separately using
+the SQL suite. Compare the same data snapshot and scope. A successful local run
+cannot establish deployment status, access permissions or runtime behavior.
+
 ## Test Layers
 
 ### Data Quality

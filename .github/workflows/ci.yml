@@ -26,10 +26,54 @@ jobs:
         run: uv python install 3.12
 
       - name: Install development dependencies
-        run: uv sync --dev
+        run: uv sync --locked --dev
 
       - name: Ruff
-        run: uv run ruff check .
+        run: uv run --locked ruff check .
 
       - name: Run tests
-        run: uv run pytest
+        run: uv run --locked pytest -q
+
+      - name: Reproduce the offline quick start
+        run: uv run --locked python -S -m scripts.check_contracts
+
+  release:
+    name: Publish a requested version after checks pass
+    needs: quality
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'Rahul9214/ontara' &&
+      github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'chore(release): v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the tested commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          subject="${COMMIT_MESSAGE%%$'\n'*}"
+          pattern='^chore\(release\): (v[0-9]+\.[0-9]+\.[0-9]+)( \(#[0-9]+\))?$'
+          [[ "$subject" =~ $pattern ]] || { echo "Invalid release subject"; exit 1; }
+          tag="${BASH_REMATCH[1]}"
+          repo="repos/$GITHUB_REPOSITORY"
+
+          # Read only the version and release notes. Never execute project code here.
+          get_file() {
+            gh api -H 'Accept: application/vnd.github.raw+json' "$repo/contents/$1?ref=$GITHUB_SHA"
+          }
+          version=$(get_file pyproject.toml | python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["project"]["version"])')
+          [[ "v$version" == "$tag" ]] || { echo "Project version mismatch"; exit 1; }
+          get_file "docs/releases/$tag.md" > notes.md
+          test -s notes.md
+
+          head=$(gh api "$repo/git/ref/heads/main" --jq .object.sha)
+          [[ "$head" == "$GITHUB_SHA" ]] || { echo "Main has advanced"; exit 1; }
+          existing=$(gh api "$repo/git/matching-refs/tags/$tag" --jq 'length')
+          [[ "$existing" == 0 ]] || { echo "Tag already exists"; exit 1; }
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Ontara $tag" --notes-file notes.md

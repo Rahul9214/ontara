@@ -1,0 +1,34 @@
+name: Incorrect result or error
+description: Report a reproducible problem using a synthetic example.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "This is public. Omit credentials, customer data, account identifiers and private logs."
+  - type: input
+    id: version
+    attributes:
+      label: Ontara version or commit
+      placeholder: "Release tag or short commit ID"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the command or question, Python version and operating system if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include a short, redacted error or unexpected value if available.
+    validations:
+      required: true
