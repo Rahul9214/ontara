@@ -573,7 +573,9 @@ def test_on_time_delivery_metric_prerequisites(dataset: Dataset) -> None:
     delivered = [
         row
         for row in dataset["shipments"]
-        if row["status"] == "DELIVERED"
+        if row["shipment_type"] == "OUTBOUND"
+        and row["status"] == "DELIVERED"
+        and row["actual_delivery_date"] is not None
     ]
 
     on_time = [
@@ -637,7 +639,7 @@ def test_landed_cost_metric_prerequisites(dataset: Dataset) -> None:
 
     for row in dataset["purchase_orders"]:
         purchase_cost = (
-            Decimal(str(row["received_units"]))
+            Decimal(str(row["ordered_units"]))
             * Decimal(str(row["unit_purchase_cost_usd"]))
         )
 

@@ -27,7 +27,8 @@ FROM SEMANTIC_VIEW(
 """,
         "aliases": (
             "on-time delivery",
-            "on time delivery",
+            "deliveries arrived on time",
+            "on time shipment delivery",
             "otd",
             "delivery performance",
         ),
@@ -54,6 +55,9 @@ FROM SEMANTIC_VIEW(
             "order fill",
             "fulfillment rate",
             "demand fulfillment",
+            "fulfilled demand",
+            "customer demand are we fulfilling",
+            "ordered units were fulfilled",
         ),
     },
     "Days of Inventory": {
@@ -79,6 +83,7 @@ FROM SEMANTIC_VIEW(
             "doi",
             "inventory coverage",
             "inventory days",
+            "days inventory",
         ),
     },
     "Landed Cost / Unit": {
@@ -103,6 +108,7 @@ FROM SEMANTIC_VIEW(
             "landed unit cost",
             "procurement landed cost",
             "delivered procurement cost",
+            "purchase cost plus freight duty and handling per unit",
         ),
     },
 }

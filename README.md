@@ -1,16 +1,53 @@
-# Ontara — Governed Supply Chain Intelligence
+# Ontara
 
-> **One supply chain. Shared definitions. Trusted answers.**
+[![CI](https://github.com/Rahul9214/ontara/actions/workflows/ci.yml/badge.svg)](https://github.com/Rahul9214/ontara/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Contribute](CONTRIBUTING.md) · [Release notes](docs/releases/v0.1.0.md)
 
-Ontara is a Snowflake-native governed supply chain intelligence system for planning, procurement, logistics, and operations teams. It addresses a common enterprise failure mode: different teams ask equivalent supply-chain questions but receive different definitions, different numbers, and recommendations that are difficult to audit or safely operationalize.
+**One supply chain. Shared definitions. Trusted answers.**
 
-Ontara establishes a shared semantic contract, models downstream supply-chain relationships as an ontology, quantifies disruption blast radius, and turns high-risk findings into approval-gated operational actions with persisted Snowflake audit history.
+Should a shipment still in transit count as a late delivery? Ontara counts only completed
+outbound deliveries. In the example dataset, 17 of 19 arrived on time, so the answer is
+**89.47%**. Planning, procurement and logistics can ask the question in different words
+and trace the answer to the same [metric definition](docs/semantic-contract.md).
+
+Ontara also uses Snowflake to trace supplier disruptions through parts, plants and orders,
+then record mitigation requests, approvals and their audit history.
+
+## Try it locally
+
+You only need **Python 3.12** and the source code. Download and extract the repository,
+or clone it with Git. From the project folder, run the following command.
+
+```sh
+python -m scripts.check_contracts
+```
+
+On Windows, you can also use `py -3.12 -m scripts.check_contracts`.
+
+The command regenerates the synthetic dataset in memory, calculates the four reference
+metrics and checks all 12 example questions. It uses the standard library and runs offline.
+
+```text
+Ontara | offline check | synthetic dataset 1.0.0
+  On-Time Delivery       89.47%
+  Fill Rate              91.95%
+  Days of Inventory      16.25 days
+  Landed Cost / Unit     65.67 USD
+PASS  4 metrics and 12 question routes
+```
+
+The full app reads governed values from Snowflake. The local check uses synthetic data
+only and does not deploy resources or verify a live warehouse.
+
+**Try your own wording.** Follow the [question routing example](CONTRIBUTING.md#try-the-reference-data),
+[share feedback](https://github.com/Rahul9214/ontara/issues/new?template=feedback.yml)
+or [report a bug](https://github.com/Rahul9214/ontara/issues/new?template=bug.yml).
+Use synthetic examples in public reports.
 
 ---
 
-## Live assets
+## Project background
 
-- **Live Streamlit app:** https://app.snowflake.com/OIVNDBA/yl85787/#/streamlit-apps/ONTARA.APP.ONTARA_APP
+- [Open the Streamlit app](https://app.snowflake.com/OIVNDBA/yl85787/#/streamlit-apps/ONTARA.APP.ONTARA_APP) with authorized Snowflake access.
 - **Public repository:** https://github.com/Rahul9214/ontara
 - **Hackathon challenge:** Supply Chain Ontology and Governed Conversational Analytics
 - **Team:** Ontara
@@ -39,7 +76,7 @@ Ontara defines canonical metrics through a Snowflake Semantic View and treats th
 
 Equivalent persona questions resolve to the same semantic metric and result.
 
-### Canonical metrics
+### Canonical metrics for the synthetic dataset
 
 | Metric | Governed value | Contract |
 |---|---:|---|
@@ -395,7 +432,7 @@ The product therefore remains fully demonstrable through real Snowflake SQL, Sem
 
 # Demo path
 
-A concise judge walkthrough:
+For a walkthrough in a configured Snowflake environment, follow these steps.
 
 1. **Executive Overview** — establish governed KPI truth.
 2. **Semantic Contract Verifier** — show equivalent questions resolving to one contract.
