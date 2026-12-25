@@ -1,7 +1,7 @@
 [project]
 name = "ontara"
 version = "0.1.0"
-description = "Governed supply chain intelligence built on Snowflake AI Data Cloud."
+description = "Local-first governed supply chain intelligence."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 authors = [

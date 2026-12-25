@@ -13,11 +13,14 @@ Run `uv run --locked pytest -q` for regression tests, including empty denominato
 older snapshots, full-precision totals and incorrect persona routes. Use
 `uv run --locked ruff check .` for linting.
 
-## Snowflake checks
+## Historical warehouse checks
 
-For a deployed environment, validate the native semantic view separately using
-the SQL suite. Compare the same data snapshot and scope. A successful local run
+The warehouse deployment is no longer available. The original SQL suite is historical reference material; do not provision resources for the local contribution workflow. Compare the same data snapshot and scope. A successful local run
 cannot establish deployment status, access permissions or runtime behavior.
+
+## Portable supplier exposure
+
+Run `python -m scripts.inspect_supplier SUP-003` to calculate the reference footprint and commercial exposure without packages or credentials. Tests compare the results to the historical fixture, reject unknown suppliers and prevent duplicate order counts. Live risk, inventory and governance parity remain migration work.
 
 ## Test Layers
 
@@ -44,7 +47,7 @@ Validate that approved supply exceptions persist exactly once and remain auditab
 
 ### Deployment
 
-Validate Snowflake objects and Streamlit deployment from a clean environment.
+Validate clean local installation and portable interfaces as they are introduced. Historical deployment tests are not evidence of current availability.
 
 ## Critical Acceptance Test
 

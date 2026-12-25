@@ -16,7 +16,7 @@ The command generates synthetic data in memory, calculates the four metrics and 
 how all 12 example questions are routed. It needs no account, credentials or packages.
 Use [the contract](docs/semantic-contract.md) to see which records count.
 
-Try changing the question in this command. It prints the selected route without querying Snowflake.
+Try changing the question in this command. It prints the selected route without connecting to any service.
 
 ```sh
 python -c "from ontara_app.routing import classify_question as route; print(route('What is our order fill rate?'))"
@@ -24,7 +24,7 @@ python -c "from ontara_app.routing import classify_question as route; print(rout
 
 A request for overall fill rate should return `Fill Rate`. A request for the fill rate of
 `SUP-003` should return `unsupported` because the metric has no supplier filter.
-For impact, try `Who is affected by SUP-003?`.
+For impact routing, try `Who is affected by SUP-003?`. Calculate the local supplier footprint and commercial exposure with `python -m scripts.inspect_supplier SUP-003`.
 
 ## Share a result
 
@@ -53,18 +53,15 @@ For a routing change, add a test that fails first in
 must remain unsupported. Check all personas before opening the pull request.
 
 For a formula change, explain the business definition, inclusion rules, denominator
-and handling of empty inputs. Keep the SQL, reference calculation, contract and tests
-consistent. Never change a reference value simply to clear a failure.
+and handling of empty inputs. Keep the reference calculation, contract and tests consistent with documented eligibility rules. During migration, record any differences from the historical implementation. Never change a reference value simply to clear a failure.
 
 Submit one focused pull request. Include the commands you ran, any untested paths and
 the expected user-visible result. A maintainer can then reproduce it with the same fixture.
 Do not commit generated data or local configuration.
 
-## What requires Snowflake
+## Migration scope
 
-Only run warehouse validation in an authorized, isolated environment. Provisioning resources
-and executing SQL can incur costs or modify data. Describe which validations actually ran.
-The [testing strategy](docs/testing-strategy.md) separates offline checks from live verification.
+The default contribution workflow is local and requires no paid cloud account. See the [local-first roadmap](docs/roadmap.md). Legacy warehouse files document the previous implementation; do not provision resources for this contribution workflow. Report exactly which tests ran.
 
 ## Maintainer release checklist
 

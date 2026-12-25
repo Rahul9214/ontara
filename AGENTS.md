@@ -1,112 +1,43 @@
-# Ontara Engineering Contract
+# Ontara engineering contract
 
-Ontara is a Snowflake-native governed supply chain intelligence application.
+Ontara is a local-first, open-source governed supply chain intelligence project.
+The local reference workflow must not require paid cloud accounts, proprietary
+hosted services, credentials or external network access.
 
-## Product Principle
+## Principles
 
-One supply chain. Shared definitions. Trusted answers.
+- Correctness before visual polish; governed semantics before raw SQL convenience.
+- Real persisted actions instead of simulated UI behavior.
+- Reproducible data and builds; deterministic tests for canonical metrics.
+- Explainable answers with lineage to definitions and source records.
+- Least privilege, explicit authorization and fail-closed unsupported requests.
+- No fabricated API responses, AI outputs, metrics, adoption or runtime evidence.
+- Prefer the Python standard library for the reference core. Add a dependency only
+  for a demonstrated requirement, with a reviewed version and test coverage.
 
-## Engineering Priorities
+## Product direction
 
-1. Correctness before visual polish.
-2. Governed business semantics before raw SQL convenience.
-3. Real persisted actions instead of simulated UI behavior.
-4. Reproducible data and deployments.
-5. Least-privilege access.
-6. Deterministic tests for canonical metrics.
-7. Explainable answers with lineage to definitions and sources.
-8. No fabricated API responses, AI outputs, metrics, or runtime evidence.
-9. No unnecessary infrastructure or duplicate sources of truth.
-10. Keep Snowflake as the authoritative data and governance platform.
+Read `docs/roadmap.md` before starting migration work.
+Supplier -> Part -> Plant -> Shipment -> Order -> Customer remains the core ontology.
+Keep On-Time Delivery, Fill Rate, Days of Inventory and Landed Cost as explicit
+versioned contracts, with grain, dimensions, source records and empty-input behavior.
 
-## Core Product Capabilities
-
-- Governed supply chain ontology.
-- Canonical metric definitions.
-- Cross-persona semantic consistency.
-- Ontology blast-radius analysis.
-- Governed conversational analytics.
-- Human-approved operational actions.
-- Persistent supply exception audit trail.
-- Snowflake-native deployment.
-
-## Core Ontology
-
-Supplier -> Part -> Plant -> Shipment -> Order -> Customer
-
-Supporting concepts may include:
-
-- Purchase Order
-- Inventory Snapshot
-- Shipment Event
-- Supply Exception
-
-## Canonical Metrics
-
-- On-Time Delivery
-- Fill Rate
-- Days of Inventory
-- Landed Cost
-
-Each metric must have:
-
-- one canonical definition,
-- explicit grain,
-- dimensions,
-- source tables,
-- null/edge-case behavior,
-- version,
-- deterministic validation.
-
-## Architecture Rules
-
-Prefer Snowflake-native capabilities:
-
-- SQL
-- Dynamic Tables
-- Streams and Tasks when justified
-- Semantic Views
-- Cortex Analyst
-- Cortex Agents
-- Snowpark Python
-- Streamlit in Snowflake
-- Stored procedures
-- Snowflake CLI
-- Cortex Code / CoCo
-
-Add external infrastructure only when it solves a requirement that Snowflake-native
-capabilities cannot reasonably satisfy.
+The prior warehouse-specific implementation is migration reference material. Do
+not provision cloud resources or claim live parity without actual verification.
+Retire legacy runtime and documentation only as portable replacements are validated.
+The historical v0.1.0 release must remain reproducible.
 
 ## Security
 
-Never commit:
+Never commit passwords, tokens, credentials, private keys, customer data or secrets.
+Use synthetic data for public examples. Separate read capabilities from consequential
+actions; enforce authorization server-side and persist audit events atomically.
+An agent must not approve its own requests.
 
-- passwords,
-- OAuth tokens,
-- Snowflake credentials,
-- private keys,
-- API secrets,
-- Streamlit secrets.
+## Delivery
 
-## Git
-
-Use short-lived branches and pull requests.
-
-Preferred branch prefixes:
-
-- chore/
-- feat/
-- fix/
-- test/
-- docs/
-
-Use Conventional Commit-style messages.
-
-Do not commit generated artifacts or unused scaffolding.
-
-## CoCo Evidence
-
-CoCo usage must be genuine.
-
-If CoCo is unavailable because of environment or entitlement issues, document the blocker.
-Never claim that CoCo generated, executed, reviewed, or validated work it did not actually perform.
+Use short-lived branches, focused pull requests and conventional commit subjects.
+Add regression tests for defects; document limitations, risks and untested paths.
+Run lint, tests, offline reference checks and `git diff --check` before merge.
+Do not publish a release without a meaningful tested increment and accurate notes.
+Do not commit generated artifacts or unnecessary scaffolding.
