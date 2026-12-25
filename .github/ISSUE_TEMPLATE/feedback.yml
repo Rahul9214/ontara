@@ -12,7 +12,7 @@ body:
       options:
         - Offline contract check
         - Question routing
-        - Snowflake or Streamlit
+        - Local supplier exposure
         - Integration with another project
         - Documentation or setup
     validations:
