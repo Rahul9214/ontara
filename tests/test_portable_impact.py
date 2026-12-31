@@ -47,6 +47,37 @@ def test_primary_or_procured_at_plant_not_all_sourced_parts():
     assert supplier_exposure(data, "SUP-003").affected_orders > 0
 
 
+def test_non_primary_supplier_requires_procurement_at_order_plant():
+    data = build_dataset()
+    supplier_id = "SUP-007"
+    part_id = "PRT-002"
+    link = next(
+        row for row in data["supplier_parts"]
+        if row["supplier_id"] == supplier_id and row["part_id"] == part_id
+    )
+    assert link["primary_supplier_flag"] is False
+
+    # Both orders use the same part; only PLT-001 has the selected supplier's PO.
+    data["customer_orders"] = [
+        row for row in data["customer_orders"] if row["order_id"] in {"ORD-019", "ORD-025"}
+    ]
+    data["purchase_orders"] = [
+        row for row in data["purchase_orders"] if row["purchase_order_id"] == "PO-007"
+    ]
+    assert {
+        (row["order_id"], row["part_id"], row["plant_id"]) for row in data["customer_orders"]
+    } == {("ORD-019", part_id, "PLT-003"), ("ORD-025", part_id, "PLT-001")}
+    assert [
+        (row["supplier_id"], row["part_id"], row["plant_id"]) for row in data["purchase_orders"]
+    ] == [(supplier_id, part_id, "PLT-001")]
+
+    result = supplier_exposure(data, supplier_id)
+    assert result.order_ids == ("ORD-025",)
+    assert (result.affected_parts, result.affected_plants, result.affected_orders) == (1, 1, 1)
+    assert (result.ordered_units, result.outstanding_units) == (65, 65)
+    assert result.order_value_usd == result.outstanding_revenue_usd == Decimal("6821.75")
+
+
 def test_duplicate_order_ids_fail_instead_of_double_counting():
     data = build_dataset()
     first_id = supplier_exposure(data, "SUP-003").order_ids[0]
