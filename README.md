@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](.python-version)
 
-[Quick start](#quick-start) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Open issues](https://github.com/Rahul9214/ontara/issues) · [Releases](https://github.com/Rahul9214/ontara/releases)
+[Quick start](#quick-start) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Open issues](https://github.com/Rahul9214/ontara/issues) · [Releases](https://github.com/Rahul9214/ontara/releases)
 
 ## Why Ontara?
 
@@ -26,7 +26,7 @@ reference workflows use only the Python standard library and synthetic data.
 ```sh
 git clone https://github.com/Rahul9214/ontara.git
 cd ontara
-python -m scripts.check_contracts
+python -S -m scripts.check_contracts
 ```
 
 Expected reference output:
@@ -43,7 +43,7 @@ PASS  4 metrics and 12 question routes
 ### Explore a supplier's downstream exposure
 
 ```sh
-python -m scripts.inspect_supplier SUP-003
+python -S -m scripts.inspect_supplier SUP-003
 ```
 
 The command calculates potential exposure using eligible supplier-part-plant
@@ -105,10 +105,11 @@ what the checks do and do not validate.
 ## Help shape Ontara
 
 Developers, data engineers, AI engineers and supply chain practitioners are welcome.
+You can help even if you have never contributed to open source before.
 
 - [Share a first-run result or use case](https://github.com/Rahul9214/ontara/issues/new?template=feedback.yml).
 - [Report a reproducible bug](https://github.com/Rahul9214/ontara/issues/new?template=bug.yml).
-- Find [open issues](https://github.com/Rahul9214/ontara/issues) or [good first issues](https://github.com/Rahul9214/ontara/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+- Pick a [good first issue](https://github.com/Rahul9214/ontara/contribute) or browse [open issues](https://github.com/Rahul9214/ontara/issues). Check the conversation for ongoing work before starting.
 - Read the [contribution guide](CONTRIBUTING.md) and [roadmap](docs/roadmap.md) before proposing a larger change.
 
 Please use synthetic examples in public feedback. A clear bug report or documentation
@@ -119,7 +120,16 @@ improvement is just as useful as a new feature.
 Thanks to [@gavloz-dev](https://github.com/gavloz-dev) for adding a focused regression
 test that verifies plant-specific supplier eligibility in [PR #14](https://github.com/Rahul9214/ontara/pull/14).
 The change strengthens the local exposure calculation without requiring external services.
-All contributions are welcome, including testing, bug reports and documentation.
+See the [contributors graph](https://github.com/Rahul9214/ontara/graphs/contributors)
+for the people whose changes have landed. Testing, bug reports and documentation
+improvements are equally welcome.
+
+### Support the project
+
+If Ontara helps you or you want to follow its development, consider starring
+the [repository](https://github.com/Rahul9214/ontara) using GitHub's Star button.
+You can also watch releases or share a reproducible use case. Stars are always
+optional; they are not a condition for contributing, receiving review or getting help.
 
 Please follow the [code of conduct](CODE_OF_CONDUCT.md) and
 [security policy](SECURITY.md).

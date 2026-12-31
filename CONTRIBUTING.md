@@ -9,7 +9,7 @@ logistics question. A short reproducible report is enough to get started.
 Use Python 3.12 from the repository root.
 
 ```sh
-python -m scripts.check_contracts
+python -S -m scripts.check_contracts
 ```
 
 The command generates synthetic data in memory, calculates the four metrics and checks
@@ -24,7 +24,7 @@ python -c "from ontara_app.routing import classify_question as route; print(rout
 
 A request for overall fill rate should return `Fill Rate`. A request for the fill rate of
 `SUP-003` should return `unsupported` because the metric has no supplier filter.
-For impact routing, try `Who is affected by SUP-003?`. Calculate the local supplier footprint and commercial exposure with `python -m scripts.inspect_supplier SUP-003`.
+For impact routing, try `Who is affected by SUP-003?`. Calculate the local supplier footprint and commercial exposure with `python -S -m scripts.inspect_supplier SUP-003`.
 
 ## Share a result
 
@@ -51,7 +51,7 @@ requires network access; the standard-library quick start above does not.
 
 ```sh
 uv sync --locked --dev
-uv run --locked python -m scripts.check_contracts
+uv run --locked python -S -m scripts.check_contracts
 uv run --locked pytest -q
 uv run --locked ruff check .
 git diff --check
@@ -71,7 +71,22 @@ and verify the actual behavior, tests and limitations before requesting review.
 
 After opening a PR, respond to review comments and wait for the quality check.
 First-time contributors may need a maintainer to approve the workflow run.
-The maintainer reviews the diff and reproducible checks before merging.
+The maintainer reviews the diff and reproducible checks before merging. A helpful
+review may ask for a revision; contributors retain credit for their work.
+
+### Maintainer review checklist
+
+- Confirm the PR addresses the linked issue and that another contributor is not
+  already working on the same scope.
+- Inspect the complete changed-file list, including workflow and dependency changes,
+  before approving any first-time contributor workflow. Do not grant extra access
+  or expose secrets to untrusted pull requests.
+- Reproduce relevant checks against the submitted revision. Verify negative cases
+  and bounded execution where applicable.
+- Require the remote quality job to pass on the reviewed revision before merging;
+  recheck any new commits.
+- Preserve author attribution, thank the contributor, and confirm the linked issue
+  is resolved. Update the [changelog](CHANGELOG.md) for user-visible changes.
 
 ## Migration scope
 
