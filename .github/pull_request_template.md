@@ -1,27 +1,26 @@
-## What
+## Summary
 
-<!-- What does this PR change? -->
+<!-- Describe the change and the problem it solves. -->
 
-## Why
+## Related issue
 
-<!-- Why is this required for Ontara or the hackathon challenge? -->
+<!-- Link the issue or explain the context. Use Closes #number only when fully resolved. -->
 
 ## Validation
 
-- [ ] Local validation completed
-- [ ] No secrets committed
-- [ ] No dead or unused code introduced
-- [ ] Documentation updated where required
-- [ ] Relevant tests added or updated
+- [ ] Relevant local checks passed (offline contracts, tests, lint)
+- [ ] Regression coverage added or updated where applicable
+- [ ] Documentation updated where applicable
+- [ ] No secrets, real customer data or generated artifacts committed
 
 ## Evidence
 
-<!-- Commands, screenshots, test results, Snowflake objects, or other proof. -->
+<!-- Include commands, actual results and a synthetic reproduction if relevant. -->
 
-## Risk
+## Risk and limitations
 
-<!-- What can fail and how is it mitigated? -->
+<!-- Describe behavior changes, untested paths and any migration implications. -->
 
-## CoCo Usage
+## Tool assistance (if applicable)
 
-<!-- Record genuine CoCo contribution, or state why CoCo was unavailable. -->
+<!-- Describe any material AI/tool assistance and how you independently validated the result. Do not claim work or checks that did not occur. -->

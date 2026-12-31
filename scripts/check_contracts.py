@@ -20,7 +20,7 @@ def _ratio(numerator: int | Decimal, denominator: int | Decimal) -> Decimal | No
 
 
 def reference_metrics(data: Dataset) -> dict[str, Decimal | None]:
-    """Independent fixture calculation for comparison with the Snowflake contract."""
+    """Independent fixture calculation for comparison with the canonical contract."""
     completed = [
         row
         for row in data["shipments"]

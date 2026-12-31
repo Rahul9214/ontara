@@ -35,10 +35,19 @@ GitHub issues are public. Leave out customer records, company identifiers, crede
 account URLs, session details and unredacted logs. For a security concern, use GitHub's
 private reporting option if available. Keep sensitive details out of public issues and PRs.
 
+## Find a contribution
+
+Browse [open issues](https://github.com/Rahul9214/ontara/issues), including
+[good first issues](https://github.com/Rahul9214/ontara/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+Comment with your proposed approach before starting substantial work so contributors
+can coordinate. Small reproducible bug fixes, tests, docs and feedback are welcome.
+Read the [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
+
 ## Change the code
 
 Fork the repository, create a short-lived branch from `main` and install [uv](https://docs.astral.sh/uv/).
-The lockfile pins the test and lint dependencies.
+The lockfile pins the test and lint dependencies. Installing these development tools
+requires network access; the standard-library quick start above does not.
 
 ```sh
 uv sync --locked --dev
@@ -57,7 +66,12 @@ and handling of empty inputs. Keep the reference calculation, contract and tests
 
 Submit one focused pull request. Include the commands you ran, any untested paths and
 the expected user-visible result. A maintainer can then reproduce it with the same fixture.
-Do not commit generated data or local configuration.
+Do not commit generated data or local configuration. Disclose material tool assistance
+and verify the actual behavior, tests and limitations before requesting review.
+
+After opening a PR, respond to review comments and wait for the quality check.
+First-time contributors may need a maintainer to approve the workflow run.
+The maintainer reviews the diff and reproducible checks before merging.
 
 ## Migration scope
 

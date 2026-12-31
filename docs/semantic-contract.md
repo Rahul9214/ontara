@@ -9,7 +9,7 @@ same business answer for equivalent questions.
 The semantic contract separates:
 
 - canonical metric meaning;
-- physical Snowflake implementation;
+- physical storage and query implementation;
 - persona-specific wording and dimensions;
 - verified reference results.
 
@@ -376,7 +376,7 @@ For a canonical metric answer, the verifier should be able to show:
 2. contract ID;
 3. contract version;
 4. business definition;
-5. governed Snowflake semantic view;
+5. governed semantic definition;
 6. source logical table;
 7. applied filters;
 8. formula;
@@ -403,24 +403,24 @@ These values are deterministic reference results for dataset version `1.0.0`.
 
 They are validation anchors, not hard-coded application answers.
 
-The deployed system must calculate them from Snowflake data.
+The reference workflow calculates them from the deterministic synthetic dataset. A future persistence adapter must reproduce the same values for that snapshot.
 
 ---
 
 # Semantic Layer Requirements
 
-The Snowflake semantic implementation must:
+The portable semantic implementation must:
 
-- source governed data from `ONTARA.CORE`;
-- expose canonical metrics through a native Snowflake Semantic View;
+- source governed data from validated business-grain records;
+- expose canonical metrics through explicit, versioned definitions;
 - retain metric synonyms and business descriptions;
 - model relevant entity relationships;
 - support useful Planning, Procurement, and Logistics dimensions;
 - include verified queries for canonical metrics where supported;
 - produce the reference values defined above;
 - allow deterministic SQL validation independent of natural-language AI;
-- provide enough metadata for Ontara's Semantic Contract Verifier;
+- provide sufficient metadata for contract verification;
 - avoid duplicating conflicting metric definitions in application code.
 
-The application and future Cortex Agent should consume the governed semantic
+Future applications and agent integrations should consume the governed semantic
 contract rather than redefining these metrics independently.

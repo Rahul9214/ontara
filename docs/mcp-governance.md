@@ -1,105 +1,28 @@
-# Ontara Governed MCP Surface
+# Governed agent integration — design and migration
 
-Ontara exposes a Snowflake-managed MCP server at:
+The portable workflow does not expose an MCP server yet. The following is a
+design boundary for the roadmap, based on the historical prototype. Do not
+treat these proposed tools as available today.
 
-`ONTARA.APP.ONTARA_MCP`
+## Intended capabilities
 
-The MCP boundary deliberately exposes governed business capabilities rather
-than arbitrary SQL.
+- Read canonical metrics with a known contract and supported scope.
+- Read supplier exposure and, after parity, operational health.
+- Read exception state after durable local persistence is implemented.
+- Request a human-reviewed exception, without permission to approve it.
 
-## Exposed tools
+An external agent must not execute arbitrary queries, approve or reject its own
+request, or skip the state machine. Enforce authorization outside the model,
+apply typed input validation, and persist approval and audit events atomically.
+The default reference workflow must remain runnable without a model or network.
 
-1. `get_governed_metric`
-   - OTD
-   - Fill Rate
-   - Days of Inventory
-   - Landed Cost
+## Acceptance criteria
 
-2. `get_supplier_blast_radius`
-   - Quantitative Supplier -> Part -> Plant -> Shipment -> Order -> Customer impact.
+Add deterministic evaluation cases for unsupported scopes, ambiguous requests,
+unauthorized transitions, malicious inputs and retry idempotency. Check the
+observed result and authorized effects independently of model wording.
+Document capability limits and test evidence before announcing availability.
 
-3. `get_operational_health`
-   - Exact supplier-part-plant-order operational risk state.
-
-4. `get_supply_exception`
-   - Read-only governed action state.
-
-5. `request_supply_exception`
-   - Request-only action creation.
-   - Human approval remains mandatory.
-
-## Explicitly not exposed
-
-- arbitrary SQL execution
-- `SYSTEM_EXECUTE_SQL`
-- exception approval
-- exception rejection
-- arbitrary workflow status transitions
-
-This prevents an external agent or MCP client from approving or executing its
-own mitigation request.
-
-## Least-privilege access
-
-`ONTARA_MCP_ROLE` has only the privileges required to:
-
-- use `ONTARA_WH`
-- use database `ONTARA`
-- use schema `ONTARA.APP`
-- use `ONTARA.APP.ONTARA_MCP`
-- invoke the five MCP wrapper procedures
-
-The role has no direct access to the RAW, CORE, SEMANTIC, or GOVERNANCE
-schemas and no access to the approval/status-transition procedures.
-
-The wrapper procedures execute with owner rights and therefore preserve a
-narrow controlled interface over the governed Snowflake objects.
-
-## Live validation
-
-The wrapper procedures have been executed against the live Snowflake account.
-
-Canonical metric results:
-
-- OTD: `89.473684%`
-- Fill Rate: `91.954948%`
-- Days of Inventory: `16.253551`
-- Landed Cost: `$65.66857888/unit`
-
-Controlled supplier blast radius for `SUP-003`:
-
-- supplier: Orion Precision
-- affected parts: 3
-- affected plants: 3
-- affected orders: 12
-- affected customers: 6
-- outstanding units: 235
-- outstanding revenue exposure: `$36,024.90`
-- maximum impact risk score: 90
-- recommendation: `ESCALATE_AND_EXPEDITE`
-
-Controlled operational path:
-
-`SUP-003 -> PRT-009 -> PLT-003 -> ORD-008 -> CUS-003`
-
-returns:
-
-- operational status: `CRITICAL`
-- risk score: 90
-- available inventory: 5
-- safety stock: 20
-- inventory shortfall: 15
-- Days of Inventory: 0.42
-- outstanding units: 60
-- revenue exposure: `$13,187.40`
-
-## Evidence integrity
-
-Ontara does not represent simulated MCP, Cortex, or CoCo output as live
-execution.
-
-The Snowflake-managed MCP server, its server specification, least-privilege
-role, and all five underlying governed wrapper procedures are deployed and
-validated.
-
-External PAT/OAuth protocol invocation is not used as submission evidence.
+The original implementation survives in the
+[v0.1.0 source archive](https://github.com/Rahul9214/ontara/tree/v0.1.0).
+See the [roadmap](roadmap.md) for the portable implementation.

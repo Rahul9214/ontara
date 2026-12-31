@@ -1,68 +1,47 @@
 # Architecture
 
-## Design Goal
+Ontara's default reference workflow runs locally using Python 3.12 and the
+standard library. It does not require a cloud account, external model or network
+connection. The goal is portable, governed supply-chain analytics with explicit
+business definitions and reproducible evidence.
 
-Keep Snowflake as the authoritative platform for data, business meaning, AI interaction,
-governance, and operational actions.
+## Available today
 
-## Logical Flow
+```text
+Deterministic synthetic dataset
+  -> canonical metric calculations and verification
+  -> supplier / part / plant / order / customer exposure
+  -> deterministic question classification
+  -> CLI output and automated regression checks
+```
 
-Enterprise source simulations
--> RAW
--> governed transformation
--> CORE
--> SEMANTIC
--> Cortex Analyst / Cortex Agent
--> Streamlit
--> governed operational action
--> audit trail
+| Component | Responsibility |
+| --- | --- |
+| [Fixture generator](../scripts/generate_synthetic_data.py) | Deterministic, referentially consistent synthetic data |
+| [Metric definitions](../ontara_app/config.py) | Versioned business meanings, supported scopes and examples |
+| [Reference verifier](../scripts/check_contracts.py) | Reproduce canonical metrics and verify question routes |
+| [Routing](../ontara_app/routing.py) | Classify supported questions; reject ambiguous or unsupported requests |
+| [Supplier exposure](../ontara_app/impact.py) | Eligible order footprint and exact-decimal commercial exposure |
+| [Supplier CLI](../scripts/inspect_supplier.py) | Inspect the synthetic example without credentials |
+| [Tests](../tests/) | Regression and contract checks |
 
-## Snowflake Domains
+No external AI model, persisted action store or hosted analytics UI is available
+in the portable workflow yet. Exposure is potential downstream exposure, not a
+prediction of loss or proof of a live disruption.
 
-### ONTARA.RAW
+## Planned architecture
 
-Source-shaped synthetic enterprise data representing ERP, supplier, logistics, inventory,
-and operational events.
+See the [migration roadmap](roadmap.md) for acceptance criteria. The next steps
+are portable persistence, wider operational analytics, durable human-reviewed
+exception workflows, a local interface and narrowly scoped agent integrations.
+Read-only analytics and consequential actions must remain separate. New
+integrations must consume the same metric contracts rather than invent results.
 
-### ONTARA.CORE
+## Historical implementation
 
-Clean, validated, business-grain entities and facts.
-
-### ONTARA.SEMANTIC
-
-Semantic views, governed dimensions, canonical measures, relationships, and verified queries.
-
-### ONTARA.GOVERNANCE
-
-Metric contracts, supply exceptions, action history, and audit records.
-
-### ONTARA.APP
-
-Application-facing objects where required.
-
-## Primary Runtime
-
-- Snowflake AI Data Cloud
-- Snowflake SQL
-- Dynamic Tables
-- Semantic Views
-- Cortex Analyst
-- Cortex Agents
-- Snowpark Python
-- Streamlit in Snowflake
-- Snowflake CLI
-- Cortex Code
-
-## Optional Integration Boundary
-
-A TypeScript MCP connector may be added for a real external disruption signal if the core
-submission is stable.
-
-It must not become a second source of truth.
-
-## Architectural Constraint
-
-No technology is introduced only for appearance or résumé value.
-
-Every component must have an explicit responsibility and measurable contribution to the
-challenge requirements.
+The original warehouse-specific prototype is no longer deployed. Its SQL and UI
+files remain temporarily as implementation and validation references during the
+migration. Do not provision resources to run the current local workflow. The
+[v0.1.0 release](https://github.com/Rahul9214/ontara/releases/tag/v0.1.0)
+preserves the historical implementation; it is not a claim of current availability
+or portable feature parity.

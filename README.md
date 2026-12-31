@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](.python-version)
 
-[Quick start](#quick-start) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Releases](https://github.com/Rahul9214/ontara/releases)
+[Quick start](#quick-start) · [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Open issues](https://github.com/Rahul9214/ontara/issues) · [Releases](https://github.com/Rahul9214/ontara/releases)
 
 ## Why Ontara?
 
@@ -97,8 +97,10 @@ See the [migration roadmap](docs/roadmap.md) for scope and acceptance criteria.
 - Fail-closed behavior for unsupported questions.
 - Synthetic data by default. No committed credentials or customer records.
 
-The [semantic contract](docs/semantic-contract.md) documents metric definitions.
-The [contribution guide](CONTRIBUTING.md) explains setup, testing and PR expectations.
+The [architecture](docs/architecture.md) explains the current local components and
+future migration. The [semantic contract](docs/semantic-contract.md) documents
+metric definitions, and the [testing strategy](docs/testing-strategy.md) explains
+what the checks do and do not validate.
 
 ## Help shape Ontara
 
@@ -106,9 +108,20 @@ Developers, data engineers, AI engineers and supply chain practitioners are welc
 
 - [Share a first-run result or use case](https://github.com/Rahul9214/ontara/issues/new?template=feedback.yml).
 - [Report a reproducible bug](https://github.com/Rahul9214/ontara/issues/new?template=bug.yml).
-- Review the [roadmap](docs/roadmap.md) and propose a focused contribution.
+- Find [open issues](https://github.com/Rahul9214/ontara/issues) or [good first issues](https://github.com/Rahul9214/ontara/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+- Read the [contribution guide](CONTRIBUTING.md) and [roadmap](docs/roadmap.md) before proposing a larger change.
 
 Please use synthetic examples in public feedback. A clear bug report or documentation
 improvement is just as useful as a new feature.
+
+### Community contributions
+
+Thanks to [@gavloz-dev](https://github.com/gavloz-dev) for adding a focused regression
+test that verifies plant-specific supplier eligibility in [PR #14](https://github.com/Rahul9214/ontara/pull/14).
+The change strengthens the local exposure calculation without requiring external services.
+All contributions are welcome, including testing, bug reports and documentation.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md) and
+[security policy](SECURITY.md).
 
 MIT licensed. Maintained by [Rahul Ranjan](https://github.com/Rahul9214).

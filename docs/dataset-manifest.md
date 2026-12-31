@@ -8,7 +8,7 @@ ontology traversal, metric consistency, disruption analysis, and persisted opera
 The dataset is intentionally designed rather than randomly fabricated.
 
 Every entity, relationship, metric input, and controlled exception exists to support one or more
-product capabilities, automated tests, or hackathon demonstrations.
+current or planned product capabilities, automated tests, or historical demonstrations.
 
 ## Design Principles
 
@@ -18,7 +18,7 @@ The synthetic dataset must be:
 - reproducible,
 - referentially valid,
 - explainable,
-- small enough for rapid local and Snowflake execution,
+- small enough for rapid local execution,
 - rich enough to exercise meaningful supply-chain scenarios,
 - suitable for canonical metric validation,
 - suitable for ontology traversal,

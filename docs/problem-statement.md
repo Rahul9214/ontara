@@ -1,38 +1,30 @@
-# Problem Statement
+# Problem statement
 
-## Challenge
+Supply-chain information is spread across ERP, supplier, logistics, inventory
+and operational systems. When teams use different eligibility rules, dates or
+denominators, identical business questions can produce conflicting results.
 
-Supply chain data is fragmented across ERP, supplier, logistics, inventory, and operational
-systems. Teams often define the same business concepts differently, producing conflicting
-answers to basic operational questions.
+Ontara is an open-source, local-first project for verifiable supply-chain
+analytics. It brings business definitions and their tests together so that
+results can be inspected, reproduced and improved by contributors.
 
-Planning, procurement, and logistics may therefore calculate metrics such as On-Time Delivery
-or Fill Rate differently even when they are discussing the same supply chain.
+## Current scope
 
-## Ontara
+- Four canonical reference metrics calculated from deterministic synthetic data.
+- Deterministic routing of supported business questions with explicit rejection
+  of ambiguous or unsupported requests.
+- Supplier-part-plant eligibility and potential customer-order exposure.
 
-Ontara is a governed supply chain intelligence layer built on Snowflake.
+## Direction
 
-It provides:
+Portable inventory and risk analysis, durable human-reviewed exception actions,
+and governed AI integration are planned milestones, not current capabilities.
+See the [roadmap](roadmap.md) for their acceptance criteria.
 
-- a shared supply chain ontology,
-- canonical business metrics,
-- governed semantic views,
-- natural-language analytics,
-- explainable metric resolution,
-- operational blast-radius analysis,
-- human-approved supply actions,
-- an auditable exception workflow.
-
-## Core Relationship
+## Core relationships
 
 Supplier -> Part -> Plant -> Shipment -> Order -> Customer
 
-## Primary Acceptance Condition
-
-Equivalent business questions asked by Planning, Procurement, and Logistics must resolve to
-the same canonical metric definition and produce the same result for the same scope.
-
-## Product Principle
-
-One supply chain. Shared definitions. Trusted answers.
+Equivalent questions must resolve to the same contract and yield the same result
+for the same scope and snapshot. Unsupported questions must not silently fall
+back to an unrelated overall value.

@@ -1,4 +1,7 @@
-# Snowflake Core Model
+# Historical warehouse core model
+
+> Historical migration reference only. The original deployment is no longer available.
+> Do not provision resources for the local contribution workflow. See the [current architecture](architecture.md).
 
 ## Purpose
 
@@ -32,17 +35,9 @@ This feature does not yet implement:
 
 Those capabilities depend on a stable CORE layer and are implemented in later features.
 
-## Target Snowflake Environment
+## Historical environment
 
-Current event environment:
-
-- Organization: `OIVNDBA`
-- Account: `YL85787`
-- Account locator: `KS20773`
-- Region: `AWS_AP_NORTHEAST_1`
-- Current bootstrap role: `ACCOUNTADMIN`
-
-Application development must move away from `ACCOUNTADMIN` after bootstrap.
+The event environment is retired. Account-specific identifiers have been removed.
 
 ## Database
 
