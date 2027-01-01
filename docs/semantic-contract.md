@@ -424,3 +424,19 @@ The portable semantic implementation must:
 
 Future applications and agent integrations should consume the governed semantic
 contract rather than redefining these metrics independently.
+
+## Portable question routing limits
+
+The offline router accepts one global metric alias, optionally repeated with
+punctuation or “and”. It accepts short read prompts such as “Show me” or
+“What is our”, global modifiers such as “current” and “overall”, and endings
+such as “per unit”. For example, “Order fill-rate” is a global metric, but
+“Fill rate for September 2026” and “OTD for PLT-001” are unsupported.
+
+A supplier impact question needs one distinct SUP-### identifier, an impact
+term such as “risk” or “affected”, and only the supported connecting words.
+“Who is affected by SUP-003?” is valid. Additional identifiers, dates, writes
+and mixed requests must not silently narrow or extend either operation.
+These are conservative phrase and vocabulary checks. Unfamiliar paraphrases
+may be rejected. They do not interpret general language or provide a security
+boundary.

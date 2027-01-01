@@ -22,6 +22,30 @@ METRIC_PHRASES = {
 }
 
 
+# Match the entire request so a recognized phrase cannot hide another intent.
+METRIC_PREFIX = (
+    r"(?:(?:please )?(?:show(?: me)?|give me|tell me|what(?: is| are| s)?|"
+    r"what percentage of|how much|how many) )?"
+    r"(?:(?:the|our|current|overall|global|average|outbound|"
+    r"customer(?= deliveries arrived on time)) )*"
+)
+METRIC_SUFFIX = r"(?: rate| per unit| do we (?:currently )?have)?(?: please)?"
+
+
+def _metric_request(phrases: set[str]) -> re.Pattern[str]:
+    aliases = "|".join(re.escape(alias.strip()) for alias in sorted(phrases))
+    intent = f"(?:{aliases})"
+    return re.compile(METRIC_PREFIX + intent + rf"(?: (?:and )?{intent})*" + METRIC_SUFFIX)
+
+
+METRIC_REQUESTS = {name: _metric_request(phrases) for name, phrases in METRIC_PHRASES.items()}
+IMPACT_WORDS = {
+    "what", "who", "which", "is", "are", "the", "a", "an", "of", "on", "for", "by",
+    "from", "to", "if", "and", "show", "me", "please", "disrupted", "supplier",
+    "radius", "customers", "orders", "parts", "at",
+}
+
+
 def classify_question(question: str) -> dict[str, str | None]:
     """Route one global metric or one supplier impact, never a partial answer."""
     normalized = _words(question)
@@ -41,11 +65,12 @@ def classify_question(question: str) -> dict[str, str | None]:
             or len(suppliers) != 1
             or SUPPLIER_PREFIX.search(remainder)
             or not IMPACT_PATTERN.search(question)
+            or not set(_words(IMPACT_PATTERN.sub(" ", remainder)).split()) <= IMPACT_WORDS
         ):
             return unsupported
         return {"kind": "blast_radius", "metric": None, "supplier_id": suppliers.pop()}
 
-    if len(metrics) == 1:
+    if len(metrics) == 1 and METRIC_REQUESTS[metrics[0]].fullmatch(normalized.strip()):
         return {"kind": "metric", "metric": metrics[0], "supplier_id": None}
     return unsupported
 

@@ -86,3 +86,43 @@ def test_verifier_rejects_missing_persona(monkeypatch):
     monkeypatch.setitem(PERSONA_QUESTIONS, "Fill Rate", [("Planning", "Fill rate?")])
     with pytest.raises(ValueError, match="Incomplete persona coverage"):
         verified_persona_questions("Fill Rate")
+
+
+@pytest.mark.parametrize(
+    ("global_question", "unsupported"),
+    [
+        ("OTD", "OTD for PLT-001"),
+        ("Fill rate", "Fill rate for September 2026"),
+        ("Order fill-rate", "Fill rate by order ORD-2"),
+        ("Current OTD?", "OTD at plant 12"),
+        ("Show overall DOI", "DOI by part PRT_004"),
+        ("Inventory coverage", "Inventory coverage per customer"),
+        ("Customer deliveries arrived on time", "Customer OTD"),
+        ("Delivery performance", "Delivery performance on SHP-007"),
+        ("On time shipment delivery", "OTD for shipment SHP-XYZ"),
+        ("OTD / OTD", "OTD between 2026-01-01 and 2026-02-01"),
+        ("What is our fill rate?", "Update the fill rate"),
+        ("Landed cost per unit", "Landed cost and total sales"),
+        ("Days of supply", "Days of supply last week"),
+        ("Show DOI please", "Show DOI and delete orders"),
+        ("OTD and on-time delivery", "OTD and supplier risk"),
+    ],
+)
+def test_global_metric_only(global_question, unsupported):
+    assert classify_question(global_question)["kind"] == "metric"
+    assert classify_question(unsupported)["kind"] == "unsupported"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Who is affected by SUP-003?",
+        "What is the downstream impact of disrupted supplier SUP-003?",
+        "Blast radius for SUP-003",
+        "SUP-003 disruption risk",
+    ],
+)
+def test_supplier_impact_only(question):
+    assert classify_question(question)["kind"] == "blast_radius"
+    for extra in (" at PLT-002", " in June", " and cancel shipment"):
+        assert classify_question(question + extra)["kind"] == "unsupported"
