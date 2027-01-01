@@ -424,3 +424,23 @@ The portable semantic implementation must:
 
 Future applications and agent integrations should consume the governed semantic
 contract rather than redefining these metrics independently.
+
+## Portable question routing limits
+
+The offline router accepts one global metric alias, optionally repeated with
+punctuation or “and”. It accepts short read prompts such as “Show me” or
+“What is our”, global modifiers such as “current” and “overall”, and endings
+specific to the contract. OTD accepts “outbound”. OTD and fill rate accept
+“what percentage of” and “rate”. Inventory days accepts “how many” and
+“do we currently have”. Landed cost accepts “average” and “per unit”.
+“How much” applies to fill rate and landed cost. For example, “Order fill-rate” is a global metric, but
+“Fill rate for September 2026” and “OTD for PLT-001” are unsupported.
+
+A supplier impact question needs one distinct SUP-### identifier, an impact
+term such as “risk” or “affected”, and only the supported connecting words.
+“Who is affected by SUP-003?” is valid. “By” can introduce the supplier
+but cannot group the summary by parts, orders or customers. Additional identifiers, dates, writes
+and mixed requests must not silently narrow or extend either operation.
+These are conservative phrase and vocabulary checks. Unfamiliar paraphrases
+may be rejected. They do not interpret general language or provide a security
+boundary.
