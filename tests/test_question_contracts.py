@@ -126,3 +126,38 @@ def test_supplier_impact_only(question):
     assert classify_question(question)["kind"] == "blast_radius"
     for extra in (" at PLT-002", " in June", " and cancel shipment"):
         assert classify_question(question + extra)["kind"] == "unsupported"
+
+
+@pytest.mark.parametrize(
+    ("question", "metric", "invalid"),
+    [
+        ("Outbound OTD", "On-Time Delivery", "Outbound fill rate"),
+        ("Inventory coverage", "Days of Inventory", "Outbound inventory coverage"),
+        ("Landed cost per unit", "Landed Cost / Unit", "Outbound landed cost per unit"),
+        ("What percentage of OTD?", "On-Time Delivery", "OTD per unit"),
+        ("What percentage of fill rate?", "Fill Rate", "What percentage of landed cost"),
+        ("How many days of supply?", "Days of Inventory", "How many OTD?"),
+        ("Order fill rate", "Fill Rate", "Inventory coverage rate"),
+        ("Average landed cost", "Landed Cost / Unit", "Average fill rate"),
+    ],
+)
+def test_metric_modifiers(question, metric, invalid):
+    assert classify_question(question) == {"kind": "metric", "metric": metric, "supplier_id": None}
+    assert classify_question(invalid) == {
+        "kind": "unsupported", "metric": None, "supplier_id": None,
+    }
+
+
+@pytest.mark.parametrize(
+    "grouped",
+    ["Impact of SUP-003 by parts", "Risk of SUP-003 by customers", "Impact by orders for SUP-003"],
+)
+def test_supplier_grouping(grouped):
+    assert classify_question("Who is affected by SUP-003?") == {
+        "kind": "blast_radius",
+        "metric": None,
+        "supplier_id": "SUP-003",
+    }
+    assert classify_question(grouped) == {
+        "kind": "unsupported", "metric": None, "supplier_id": None,
+    }

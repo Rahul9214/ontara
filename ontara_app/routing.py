@@ -23,24 +23,35 @@ METRIC_PHRASES = {
 
 
 # Match the entire request so a recognized phrase cannot hide another intent.
-METRIC_PREFIX = (
-    r"(?:(?:please )?(?:show(?: me)?|give me|tell me|what(?: is| are| s)?|"
-    r"what percentage of|how much|how many) )?"
-    r"(?:(?:the|our|current|overall|global|average|outbound|"
-    r"customer(?= deliveries arrived on time)) )*"
-)
-METRIC_SUFFIX = r"(?: rate| per unit| do we (?:currently )?have)?(?: please)?"
+# Each contract adds only its own question forms, modifiers and endings.
+METRIC_FORMS = {
+    "On-Time Delivery": (
+        "what percentage of",
+        "outbound|customer(?= deliveries arrived on time)",
+        "rate",
+    ),
+    "Fill Rate": ("what percentage of|how much", "", "rate"),
+    "Days of Inventory": ("how many", "", "do we (?:currently )?have"),
+    "Landed Cost / Unit": ("how much", "average", "per unit"),
+}
 
 
-def _metric_request(phrases: set[str]) -> re.Pattern[str]:
+def _metric_request(name: str, phrases: set[str]) -> re.Pattern[str]:
+    question, modifier, ending = METRIC_FORMS[name]
+    prefix = (
+        r"(?:(?:please )?(?:show(?: me)?|give me|tell me|what(?: is| are| s)?|"
+        rf"{question}) )?(?:(?:the|our|current|overall|global) )*"
+    )
+    if modifier:
+        prefix += rf"(?:(?:{modifier}) )?"
     aliases = "|".join(re.escape(alias.strip()) for alias in sorted(phrases))
     intent = f"(?:{aliases})"
-    return re.compile(METRIC_PREFIX + intent + rf"(?: (?:and )?{intent})*" + METRIC_SUFFIX)
+    return re.compile(prefix + rf"{intent}(?: (?:and )?{intent})*(?: {ending})?(?: please)?")
 
 
-METRIC_REQUESTS = {name: _metric_request(phrases) for name, phrases in METRIC_PHRASES.items()}
+METRIC_REQUESTS = {name: _metric_request(name, phrases) for name, phrases in METRIC_PHRASES.items()}
 IMPACT_WORDS = {
-    "what", "who", "which", "is", "are", "the", "a", "an", "of", "on", "for", "by",
+    "what", "who", "which", "is", "are", "the", "a", "an", "of", "on", "for",
     "from", "to", "if", "and", "show", "me", "please", "disrupted", "supplier",
     "radius", "customers", "orders", "parts", "at",
 }
@@ -59,7 +70,9 @@ def classify_question(question: str) -> dict[str, str | None]:
     # Metric queries have no supplier filter. Never discard an explicit supplier ID.
     if SUPPLIER_PREFIX.search(question):
         suppliers = {match.upper() for match in SUPPLIER_PATTERN.findall(question)}
-        remainder = SUPPLIER_PATTERN.sub(" ", question)
+        # Allow "affected by SUP-003", but never consume "by parts" as filler.
+        remainder = re.sub(r"\bby\s+(?=(?:supplier\s+)?SUP-)", "", question, flags=re.IGNORECASE)
+        remainder = SUPPLIER_PATTERN.sub(" ", remainder)
         if (
             metrics
             or len(suppliers) != 1
