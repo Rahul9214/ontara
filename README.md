@@ -120,6 +120,9 @@ improvement is just as useful as a new feature.
 Thanks to [@gavloz-dev](https://github.com/gavloz-dev) for adding a focused regression
 test that verifies plant-specific supplier eligibility in [PR #14](https://github.com/Rahul9214/ontara/pull/14).
 The change strengthens the local exposure calculation without requiring external services.
+Thanks also to [@SaltGardenia](https://github.com/SaltGardenia) for end-to-end
+coverage of the offline supplier CLI in [PR #17](https://github.com/Rahul9214/ontara/pull/17),
+including identifier normalization and error handling.
 See the [contributors graph](https://github.com/Rahul9214/ontara/graphs/contributors)
 for the people whose changes have landed. Testing, bug reports and documentation
 improvements are equally welcome.
